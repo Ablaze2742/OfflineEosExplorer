@@ -14,7 +14,7 @@ Linux/MacOS?:
 
     To run:
     source .venv/bin/activate
-    python3 app.py
+    python3 ./scripts/app.py
 
 You can also try using the following files to start the application, but only the Linux version is tested:
 Windows: eos-explorer.bat

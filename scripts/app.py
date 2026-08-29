@@ -27,7 +27,18 @@ from cards import *
 from constants import *
 from eosHttpServer import MiloHTTPRequestHandler
 from stoppableThread import StoppableThread
-            
+
+# Milovana blocks requests without a UA and Host header
+requestHeaders = {
+    "Host": "milovana.com",
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0",
+    }
+
+contentRequestHeaders = {
+    "Host": "media.milovana.com",
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0",
+    }
+
 def copyAll(src, dest, *files) -> list[str]:
     failedFiles = list()
     for file in files:
@@ -401,7 +412,7 @@ class DownloadTeasePopup(QtWidgets.QDialog):
             
             logging.debug(f"Downloading metadata for {self.idTextBox.text()}.")
             self.downloadStatus.setText(lang.downloadingMeta)
-            metaReq = requests.get(f"https://milovana.com/webteases/showtease.php?id={self.idTextBox.text()}")
+            metaReq = requests.get(f"https://milovana.com/webteases/showtease.php?id={self.idTextBox.text()}", headers=requestHeaders)
             if metaReq.status_code != HTTPStatus.OK:
                 self.downloadStatus.setText(lang.downloadUnknownError)
                 logging.error(f"Error downloading metadata: {metaReq.status_code=}, {metaReq.reason=}")
@@ -457,7 +468,7 @@ class DownloadTeasePopup(QtWidgets.QDialog):
             self.downloadThread = None
 
     def downloadMedia(self, file, url):
-        mediaReq = requests.get(url)
+        mediaReq = requests.get(url, headers=contentRequestHeaders)
         if mediaReq.status_code == HTTPStatus.FORBIDDEN:
             logging.warning(f"Received HTTP 403 Forbidden for file {url}")
             return
@@ -493,7 +504,7 @@ class DownloadTeasePopup(QtWidgets.QDialog):
             
             logging.debug(f"Downloading eosscript for {teaseId}.")
             self.downloadStatus.setText(lang.downloadingScript)
-            eosscriptReq = requests.get(f"https://milovana.com/webteases/geteosscript.php?id={teaseId}")
+            eosscriptReq = requests.get(f"https://milovana.com/webteases/geteosscript.php?id={teaseId}", headers=requestHeaders)
             if eosscriptReq.status_code != HTTPStatus.OK:
                 self.downloadStatus.setText(lang.downloadUnknownError)
                 logging.error(f"Network error {eosscriptReq.status_code} occurred when downloading eosscript.json:")
@@ -572,7 +583,7 @@ class DownloadTeasePopup(QtWidgets.QDialog):
                 seenLinks.add(nextLink)
 
             logging.debug(f"Downloading {nextLink}")
-            pageReq = requests.get(nextLink[1])
+            pageReq = requests.get(nextLink[1], headers=requestHeaders)
             if pageReq.status_code != HTTPStatus.OK:
                 logging.warning(f"Error downloading html: {pageReq.status_code=}, {pageReq.reason=}")
                 continue
